@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""自分のユーザーのプロセスを、止める候補かどうかの分類つきで一覧にする（読み取りだけ）。
+"""List your own processes on macOS, classified by whether they are worth stopping. Read-only.
 
-使い方: python3 scan.py [--all]
-  --all  システム・常駐アプリも含めて全部出す
+Usage: python3 scan.py [--all]
+  --all  also show system processes, resident apps and active agent work
 """
 import os
 import re
@@ -39,30 +39,30 @@ def listening_ports():
 
 def classify_own(cmd, ppid, age_h, cpu):
     if SYSTEM.search(cmd):
-        return "system", "触らない"
+        return "system", "leave"
     if AGENT.search(cmd):
-        return "agent", "AIエージェント本体。触らない"
+        return "agent", "agent itself; leave"
     if VM.search(cmd):
-        return "vm", "コンテナ数を確かめて判断"
+        return "vm", "check the container count"
     if UPDATER.search(cmd):
-        return "updater", "長く残っていれば候補" if age_h > 6 else "更新中の可能性"
+        return "updater", "candidate: lingering" if age_h > 6 else "may be updating"
     if DEV_SERVER.search(cmd):
-        return "dev-server", "候補" if age_h > 2 else "使用中の可能性"
+        return "dev-server", "candidate" if age_h > 2 else "may be in use"
     if HEADLESS.search(cmd):
-        return "headless", "候補" if age_h > 1 else "使用中の可能性"
+        return "headless", "candidate" if age_h > 1 else "may be in use"
     if JAVA_SERVER.search(cmd):
-        return "server", "テスト用なら候補。本番かどうか確かめる"
+        return "server", "candidate if a test server; confirm it is not production"
     if "/Applications/" in cmd or ".app/Contents/" in cmd:
-        return "app", "常駐アプリ。触らない"
+        return "app", "resident app; leave"
     if ppid == 1 and age_h > 6 and cpu < 1:
-        return "orphan", "親がいない古いプロセス。中身を確かめる"
+        return "orphan", "old orphan; identify it first"
     return "other", ""
 
 
 def agent_work(age_h, cpu):
     if age_h > 2 and cpu < 1:
-        return "agent-work", "作業の残りの可能性。持ち主のセッションを確かめる"
-    return "agent-work", "ほかのセッションが作業中。触らない"
+        return "agent-work", "possible leftover; check the owning session"
+    return "agent-work", "active agent work; leave"
 
 
 def main():
@@ -89,7 +89,7 @@ def main():
         if pid in memo:
             return memo[pid]
         v = procs[pid]
-        memo[pid] = ("other", "")  # 循環よけ
+        memo[pid] = ("other", "")  # guard against cycles
         age_h = (now - v["start"]).total_seconds() / 3600
         own = classify_own(v["cmd"], v["ppid"], age_h, v["cpu"])
         parent = kind_of(v["ppid"])[0] if v["ppid"] in procs else None
@@ -98,7 +98,7 @@ def main():
         elif parent in ("agent", "agent-work") or SCRATCH.search(v["cmd"]):
             res = agent_work(age_h, v["cpu"])
         elif parent == "app" and own[0] in ("app", "other"):
-            res = ("app", "常駐アプリ。触らない")
+            res = ("app", "resident app; leave")
         else:
             res = own
         memo[pid] = res
@@ -113,22 +113,22 @@ def main():
         age_h = (now - v["start"]).total_seconds() / 3600
         kind, note = kind_of(pid)
         if not show_all and (kind in ("system", "agent", "app")
-                             or (kind == "agent-work" and note.startswith("ほかの"))):
+                             or (kind == "agent-work" and note.startswith("active"))):
             hidden[kind] = hidden.get(kind, 0) + 1
             continue
         rows.append((kind, v, age_h, note))
     order = ["dev-server", "headless", "updater", "orphan", "vm", "server", "agent-work", "other", "app", "agent", "system"]
     rows.sort(key=lambda r: (order.index(r[0]), -r[2]))
-    print(f"{'種類':<11}{'PID':>7}{'親':>7}{'経過':>8}{'MB':>7}{'CPU%':>6}  ポート  メモ / コマンド")
+    print(f"{'KIND':<11}{'PID':>7}{'PPID':>7}{'AGE':>8}{'MB':>7}{'CPU%':>6}  {'PORTS':<6}  NOTE / COMMAND")
     for kind, v, age_h, note in rows:
-        age = f"{age_h / 24:.1f}日" if age_h >= 24 else f"{age_h:.1f}時間"
+        age = f"{age_h / 24:.1f}d" if age_h >= 24 else f"{age_h:.1f}h"
         port = ",".join(sorted(ports.get(v["pid"], []))) or "-"
         print(f"{kind:<11}{v['pid']:>7}{v['ppid']:>7}{age:>8}{v['rss']:>7}{v['cpu']:>6.1f}  {port:<6}  {note}")
         print(f"{'':>11}{v['cmd'][:200]}")
     docker = run(["sh", "-c", "docker ps -q 2>/dev/null | wc -l"]).strip()
     if hidden:
-        print("\n省いたもの（--all で表示）: " + "、".join(f"{k} {n}件" for k, n in hidden.items()))
-    print(f"\n動いているDockerコンテナ: {docker or '確認できない'}")
+        print("\nHidden (show with --all): " + ", ".join(f"{k} {n}" for k, n in hidden.items()))
+    print(f"\nRunning Docker containers: {docker or 'unknown'}")
 
 
 if __name__ == "__main__":
