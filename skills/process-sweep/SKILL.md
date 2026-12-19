@@ -22,7 +22,7 @@ Read-only script. Classifies the current user's processes by kind and prints age
 | headless | Parent process and any scratchpad path in the command | The owning session has ended |
 | agent-work | Recently modified files in the scratchpad directory (`find <dir> -mmin -30`) | No updates for 30+ minutes and CPU is near 0 |
 | updater | Whether the main app is running and whether update cache remains | Lingering for hours |
-| vm | Container count from `docker ps` | 0 containers. Note that after a large deletion, it may still be reclaiming disk space |
+| vm | Container count from `docker ps` | 0 containers. Exclude VMs when the count is `unknown`. Note that after a large deletion, it may still be reclaiming disk space |
 | server | Production or test; whether anyone is connected | A finished test server. If anyone is connected, follow the `headcount` skill |
 | orphan / other | Identify it from the command | Only when identified and clearly unneeded |
 
@@ -36,7 +36,7 @@ Present candidates in a table (PID, what it is, age, memory, why it is safe to s
 
 Stop only what the user approves. If the original request already asked to stop them, do not ask again.
 
-1. Send `kill <PID>` (TERM).
+1. Immediately before sending `kill <PID>` (TERM), verify the PID and command with `ps -p <PID> -o pid,command`.
 2. Wait a few seconds and confirm it exited with `ps -p <PID>`. If it was listening on a port, also confirm it no longer accepts connections.
 3. If it does not stop, report why and ask before using `kill -9`.
 4. Stop Docker VMs with their own command (such as `orbctl stop`).

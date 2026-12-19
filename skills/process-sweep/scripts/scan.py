@@ -28,6 +28,16 @@ def run(cmd):
     return subprocess.run(cmd, capture_output=True, text=True).stdout
 
 
+def docker_container_count():
+    try:
+        result = subprocess.run(["docker", "ps", "-q"], capture_output=True, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        return "unknown"
+    if result.returncode != 0:
+        return "unknown"
+    return str(sum(1 for line in result.stdout.splitlines() if line.strip()))
+
+
 def listening_ports():
     ports = {}
     for line in run(["lsof", "-a", "-nP", "-iTCP", "-sTCP:LISTEN", "-u", str(os.getuid())]).splitlines()[1:]:
@@ -125,10 +135,10 @@ def main():
         port = ",".join(sorted(ports.get(v["pid"], []))) or "-"
         print(f"{kind:<11}{v['pid']:>7}{v['ppid']:>7}{age:>8}{v['rss']:>7}{v['cpu']:>6.1f}  {port:<6}  {note}")
         print(f"{'':>11}{v['cmd'][:200]}")
-    docker = run(["sh", "-c", "docker ps -q 2>/dev/null | wc -l"]).strip()
+    docker = docker_container_count()
     if hidden:
         print("\nHidden (show with --all): " + ", ".join(f"{k} {n}" for k, n in hidden.items()))
-    print(f"\nRunning Docker containers: {docker or 'unknown'}")
+    print(f"\nRunning Docker containers: {docker}")
 
 
 if __name__ == "__main__":
