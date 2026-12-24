@@ -1,6 +1,6 @@
 ---
 name: process-sweep
-description: "Find leftover processes running on macOS (forgotten dev servers, lingering headless browsers, stuck updaters, Docker VMs with no containers) and stop only what is safe to stop — use when asked 'any wasted processes?', 'my Mac is slow', or 'free up memory'. Macで動きっぱなしの無駄なプロセス（閉じ忘れの開発サーバー、残ったヘッドレスブラウザ、終わらない更新プログラム、コンテナの無いDocker VMなど）を洗い出し、止めてよいものだけを止める。「無駄なプロセスない？」「Macが重い」「メモリを空けたい」と頼まれたときに使う。"
+description: "Find leftover macOS processes (dev servers, headless browsers, stuck updaters, empty Docker VMs) and stop only what is safe. Use for 'any wasted processes?', 'my Mac is slow', 'free up memory', 「無駄なプロセスない？」「Macが重い」「メモリを空けたい」."
 ---
 
 # process-sweep
@@ -12,7 +12,7 @@ python3 <skill-dir>/scripts/scan.py        # candidates only
 python3 <skill-dir>/scripts/scan.py --all  # also show system, resident apps, and active sessions
 ```
 
-Read-only script. Classifies the current user's processes by kind and prints age, memory, CPU, and listening ports.
+The script is read-only.
 
 ## 2. Check by kind
 
