@@ -23,7 +23,7 @@ The script is read-only.
 | agent-work | Recently modified files in the scratchpad directory (`find <dir> -mmin -30`) | No updates for 30+ minutes and CPU is near 0 |
 | updater | Whether the main app is running and whether update cache remains | Lingering for hours |
 | vm | Container count from `docker ps` | 0 containers. Exclude VMs when the count is `unknown`. Note that after a large deletion, it may still be reclaiming disk space |
-| server | Production or test; whether anyone is connected | A finished test server. If anyone is connected, follow the `headcount` skill |
+| server | Production or test; whether anyone is connected | A finished test server with nobody connected |
 | orphan / other | Identify it from the command | Only when identified and clearly unneeded |
 
 Do not stop: `system`, the AI agent itself, resident apps, or active work from other sessions. Exclude anything managed by `launchd` (listed in `launchctl list`), because it will restart if stopped.

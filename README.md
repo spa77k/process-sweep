@@ -21,7 +21,7 @@ Works with Claude Code, Codex, Antigravity (`agy`) and any agent that supports t
 - **Leftover headless browsers (`headless`).** Playwright, Puppeteer, `--headless`, or `chrome-headless-shell` processes whose owning session has ended.
 - **Stuck updaters (`updater`).** Background updaters such as Squirrel `ShipIt`, app updaters, or `softwareupdate` lingering for hours.
 - **Idle Docker / OrbStack VMs (`vm`).** OrbStack, Docker Desktop, `qemu-system`, `colima`, or `lima` running with zero containers. Notes that disk space may still be reclaiming right after a large deletion.
-- **Test servers (`server`).** Local Java servers (Paper, Spigot, Purpur, Velocity, Forge, Fabric, `*server*.jar`) left running after testing. Confirms it is not production and nobody is connected; if people are connected, it follows the `headcount` skill.
+- **Test servers (`server`).** Local Java servers (Paper, Spigot, Purpur, Velocity, Forge, Fabric, `*server*.jar`) left running after testing. Confirms it is not production and nobody is connected.
 - **Old orphans and stale agent work (`orphan`, `agent-work`, `other`).** Processes reparented to PID 1 running over 6 hours with under 1% CPU, or agent scratchpad jobs with no updates for 30+ minutes and near-zero CPU — flagged only once identified as unneeded.
 
 ## What it never touches

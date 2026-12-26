@@ -21,7 +21,7 @@ Claude Code、Codex、Antigravity（`agy`）など、[Agent Skills](https://agen
 - **残ったヘッドレスブラウザ（`headless`）。** 持ち主のセッションが終わったあとも居残っている Playwright・Puppeteer・`--headless`・`chrome-headless-shell`。
 - **終わらない更新プログラム（`updater`）。** Squirrel の `ShipIt`、アプリのアップデータ、`softwareupdate` など、何時間も残っているもの。
 - **コンテナが0個のDocker・OrbStack VM（`vm`）。** 起動中のコンテナが無い OrbStack・Docker Desktop・`qemu-system`・`colima`・`lima`。直前に大量削除した後は、空き容量の回収中の場合があることも添えます。
-- **使い終わったテストサーバー（`server`）。** テスト用に動かしたままの Java サーバー（Paper・Spigot・Purpur・Velocity・Forge・Fabric・`*server*.jar`）。本番でないことと接続者がいないことを確かめ、接続者がいれば `headcount` スキルに従います。
+- **使い終わったテストサーバー（`server`）。** テスト用に動かしたままの Java サーバー（Paper・Spigot・Purpur・Velocity・Forge・Fabric・`*server*.jar`）。本番でないことと接続者がいないことを確かめます。
 - **古い孤児プロセスと放置された作業（`orphan`・`agent-work`・`other`）。** 親が PID 1 のまま6時間以上たって CPU が1%未満のプロセスや、30分以上更新が止まり CPU もほぼ0のスクラッチパッド作業。正体が分かり不要と言えるものだけ候補にします。
 
 ## 触らないもの
